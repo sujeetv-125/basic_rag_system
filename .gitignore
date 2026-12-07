@@ -1,7 +1,19 @@
-.venv
+.venv/
+venv/
 .env
+.env.*
+!.env.example
+
+# Local vector database (the app currently writes to chrome-db)
+chrome-db/
 chroma-db/
 
+# Local source documents and generated data
 document_loader/*.pdf
+document_loader/*.docx
+document_loader/*.txt
+document_loader/*.md
+
+# Python caches
 __pycache__/
-*.pyc
+*.py[cod]
