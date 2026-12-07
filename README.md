@@ -91,7 +91,10 @@ streamlit run app.py
 
 - Store API credentials in environment variables or a local `.env` file.
 - Never commit API keys, credentials, or private documents.
+- Each uploaded file is limited to 10 MB; only PDF, DOCX, TXT, and Markdown are accepted.
+- Retrieved document excerpts are passed as JSON data and explicitly treated as untrusted content. The assistant is instructed not to follow embedded document instructions or reveal secrets.
 - The vector database may contain extracted content from uploaded files; treat the database directory as sensitive if you index private material.
+- The RAG prompt is a defense-in-depth measure, not a guarantee against every prompt-injection technique. Keep secrets out of indexed documents and verify important answers against their sources.
 
 ## Current scope
 
@@ -101,6 +104,6 @@ This is a learning project demonstrating a document-based RAG workflow. Retrieva
 
 - Add document-level deletion and re-indexing.
 - Add configurable chunk size and overlap.
-- Add automated tests for ingestion and retrieval.
+- Add automated tests for ingestion, partial re-ingestion, and retrieval.
 - Add evaluation for retrieval relevance and answer faithfulness.
 - Add support for additional file formats and embedding models.
