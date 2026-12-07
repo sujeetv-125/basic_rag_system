@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import time
 import tempfile
@@ -128,16 +129,29 @@ def ingest_file(uploaded_file) -> int:
         ids = [f"{file_hash}-{i}" for i in range(len(chunks))]
 
         # Skip re-ingesting content we've already embedded.
-        existing = vectorstore.get(ids=[ids[0]]) if ids else {"ids": []}
-        if existing.get("ids"):
+        if not ids:
             return 0
 
-        for chunk in chunks:
+        existing = vectorstore.get(ids=ids)
+        existing_ids = set(existing.get("ids", []))
+        new_items = [
+            (chunk_id, chunk)
+            for chunk_id, chunk in zip(ids, chunks)
+            if chunk_id not in existing_ids
+        ]
+        if not new_items:
+            return 0
+
+        new_ids = []
+        new_chunks = []
+        for chunk_id, chunk in new_items:
             chunk.metadata["source_book"] = uploaded_file.name
             chunk.metadata["file_hash"] = file_hash
+            new_ids.append(chunk_id)
+            new_chunks.append(chunk)
 
-        vectorstore.add_documents(chunks, ids=ids)
-        return len(chunks)
+        vectorstore.add_documents(new_chunks, ids=new_ids)
+        return len(new_chunks)
     finally:
         os.remove(tmp_path)
 
@@ -201,7 +215,7 @@ for msg in st.session_state.messages:
 # ──────────────────────────────────────────────────────────────────────────
 #   CHAT INPUT
 # ──────────────────────────────────────────────────────────────────────────
-query = st.chat_input("Ask something about your books...")
+query = st.chat_input("Ask something about your books...", max_chars=2000)
 
 if query:
     st.session_state.messages.append({"role": "user", "content": query})
@@ -211,11 +225,22 @@ if query:
     with st.chat_message("assistant", avatar="🤖"):
         with st.spinner("Searching your library..."):
             docs = retriever.invoke(query)
-            context = "\n\n".join(doc.page_content for doc in docs)
-            final_prompt = PROMPT.invoke({"context": context, "question": query})
-            response = llm.invoke(final_prompt)
+            if docs:
+                context_records = [
+                    {
+                        "source": doc.metadata.get("source_book") or doc.metadata.get("source", "Unknown"),
+                        "page": doc.metadata.get("page"),
+                        "text": doc.page_content,
+                    }
+                    for doc in docs
+                ]
+                context = json.dumps(context_records, ensure_ascii=False)
+                final_prompt = PROMPT.invoke({"context": context, "question": query})
+                response_content = llm.invoke(final_prompt).content
+            else:
+                response_content = "I could not find an answer in the provided context."
 
-        st.markdown(response.content)
+        st.markdown(response_content)
 
         if docs:
             with st.expander("📎 Sources used"):
@@ -228,5 +253,5 @@ if query:
                         st.markdown(f"- {label}")
                         seen.add(label)
 
-    st.session_state.messages.append({"role": "assistant", "content": response.content})
+    st.session_state.messages.append({"role": "assistant", "content": response_content})
 
