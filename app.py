@@ -106,6 +106,9 @@ def ingest_file(uploaded_file) -> int:
         raise ValueError(f"Unsupported file type: {suffix}")
 
     file_bytes = uploaded_file.getbuffer()
+    if len(file_bytes) > 10 * 1024 * 1024:
+        raise ValueError("File exceeds the 10 MB upload limit.")
+
     # Content hash (not just filename) so renamed-but-identical files are
     # still recognized, and re-clicking "Add to Library" on the same
     # uploaded file never creates duplicate chunks in the vector store.
@@ -178,7 +181,7 @@ with st.sidebar:
                     else:
                         st.toast(f"ℹ️ '{f.name}' already in the library", icon="📎")
                 except Exception as e:
-                    st.toast(f"❌ Failed on '{f.name}': {e}", icon="⚠️")
+                    st.toast(f"❌ Could not process '{f.name}'. Check the file format and application logs.", icon="⚠️")
                 time.sleep(0.1)
             progress.empty()
             st.success("Library updated!")
