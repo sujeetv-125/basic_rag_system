@@ -19,6 +19,10 @@ A Streamlit application for asking questions about your own documents. Upload PD
 - Mistral AI
 - Document parsing and text chunking libraries
 
+## Validation
+
+GitHub Actions runs on pushes and pull requests. It installs the application dependencies, checks dependency consistency with `pip check`, and compiles the Python modules using Python 3.11. This is a dependency and syntax check; automated behavioral tests are not included yet.
+
 ## Getting started
 
 ### 1. Clone the repository
