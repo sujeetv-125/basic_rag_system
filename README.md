@@ -1,44 +1,106 @@
-# 📖 Basic_rag_system
+# Document Q&A — Retrieval-Augmented Generation
 
-A personal RAG (Retrieval-Augmented Generation) assistant with a slick Streamlit UI.
-Upload books (PDF, DOCX, TXT, MD), they get embedded into a Chroma vector store,
-and you can chat with them using Mistral models.
-## first create a virtual enviornment in your system
+A Streamlit application for asking questions about your own documents. Upload PDF, DOCX, TXT, or Markdown files, index their contents in a persistent Chroma vector store, and query the collection using a Mistral language model.
 
+## Features
+
+- Upload PDF, DOCX, TXT, and Markdown documents.
+- Split document text into overlapping chunks before indexing.
+- Store embeddings in a persistent local Chroma database.
+- Ask questions against the indexed document collection.
+- View source references associated with generated answers.
+- Keep chat history for the current Streamlit session.
+
+## Stack
+
+- Python
+- Streamlit
+- ChromaDB
+- Mistral AI
+- Document parsing and text chunking libraries
+
+## Getting started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sujeetv-125/basic_rag_system.git
+cd basic_rag_system
 ```
-   i have used uv (you should also check it out ).
+
+### 2. Create and activate a virtual environment
+
+Using `uv`:
+
+```bash
+uv venv
+source .venv/bin/activate
 ```
-## Setup
+
+Or use Python's built-in environment tool:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+On Windows PowerShell, activate with:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in this folder with:
+### 4. Configure the API key
 
-```
-MISTRAL_API_KEY="your_key_here"
+Create a `.env` file in the project root:
+
+```env
+MISTRAL_API_KEY=your_mistral_api_key
 ```
 
-## Run
+Do not commit your real API key. Keep `.env` out of version control.
+
+### 5. Run the application
 
 ```bash
 streamlit run app.py
 ```
 
-## How the "upload a book" role works
+## How it works
 
-- The sidebar has a file uploader restricted to `.pdf`, `.docx`, `.txt`, `.md`.
-- Clicking **"Add to Library"** reads each file, splits it into ~1000-character
-  overlapping chunks, tags each chunk with its source filename, and adds the
-  chunks to the persistent Chroma store (`chrome-db/`).
-- Uploaded books persist across app restarts since Chroma writes to disk.
-- The sidebar shows a running list ("pills") of books added during the current
-  session, so users can see what's been ingested.
+1. Upload one or more supported documents through the Streamlit sidebar.
+2. The application extracts text and divides it into overlapping chunks.
+3. Chunks are stored in the persistent Chroma database, along with source metadata.
+4. Ask a question in the chat interface.
+5. Relevant document chunks are retrieved and provided as context to the Mistral model.
+6. The interface displays the answer and an expandable source section.
 
-## Notes
+## Data and persistence
 
-- The vector store persists in the `chrome-db/` folder (same as your original script).
-- Chat history is kept per-session via `st.session_state`.
-- Each answer shows an expandable "Sources used" section citing which book/page
-  the context came from.
+- The local Chroma database is stored in `chrome-db/` (as configured by the project).
+- Indexed documents remain available across application restarts while that directory is preserved.
+- Chat history is session-based and is not described as a persistent conversation database.
+
+## Configuration and security
+
+- Store API credentials in environment variables or a local `.env` file.
+- Never commit API keys, credentials, or private documents.
+- The vector database may contain extracted content from uploaded files; treat the database directory as sensitive if you index private material.
+
+## Current scope
+
+This is a learning project demonstrating a document-based RAG workflow. Retrieval quality depends on document parsing, chunking, embeddings, and the relevance of the retrieved context. Generated answers can be incorrect, so verify important information against the cited source documents.
+
+## Possible improvements
+
+- Add document-level deletion and re-indexing.
+- Add configurable chunk size and overlap.
+- Add automated tests for ingestion and retrieval.
+- Add evaluation for retrieval relevance and answer faithfulness.
+- Add support for additional file formats and embedding models.
